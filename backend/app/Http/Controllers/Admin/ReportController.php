@@ -22,13 +22,14 @@ class ReportController extends Controller
 
         if ($filters['q'] !== '') {
             $ticketId = (int) trim($filters['q']);
+            $searchTerm = '%' . mb_strtolower($filters['q']) . '%';
 
-            $reportsQuery->where(function ($query) use ($filters, $ticketId) {
+            $reportsQuery->where(function ($query) use ($searchTerm, $ticketId) {
                 $query
-                    ->where('cause', 'ilike', '%' . $filters['q'] . '%')
-                    ->orWhere('description', 'ilike', '%' . $filters['q'] . '%')
-                    ->orWhereHas('reporter', function ($reporterQuery) use ($filters) {
-                        $reporterQuery->where('name', 'ilike', '%' . $filters['q'] . '%');
+                    ->whereRaw('LOWER(cause) LIKE ?', [$searchTerm])
+                    ->orWhereRaw('LOWER(description) LIKE ?', [$searchTerm])
+                    ->orWhereHas('reporter', function ($reporterQuery) use ($searchTerm) {
+                        $reporterQuery->whereRaw('LOWER(name) LIKE ?', [$searchTerm]);
                     });
 
                 if ($ticketId !== '') {

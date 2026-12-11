@@ -114,9 +114,9 @@ class User extends Authenticatable
         return $query->when($words !== [], fn(Builder $q) => $q->where(
             fn(Builder $group) => collect($words)->each(
                 fn(string $word) => $group
-                    ->orWhere('name', 'ilike', "%{$word}%")
-                    ->orWhere('localisation', 'ilike', "%{$word}%")
-                    ->orWhereHas('coach.salles', fn(Builder $salleQuery) => $salleQuery->where('name', 'ilike', "%{$word}%"))
+                    ->orWhereRaw('LOWER(name) LIKE ?', ['%' . mb_strtolower($word) . '%'])
+                    ->orWhereRaw('LOWER(localisation) LIKE ?', ['%' . mb_strtolower($word) . '%'])
+                    ->orWhereHas('coach.salles', fn(Builder $salleQuery) => $salleQuery->whereRaw('LOWER(name) LIKE ?', ['%' . mb_strtolower($word) . '%']))
             )
         ));
     }

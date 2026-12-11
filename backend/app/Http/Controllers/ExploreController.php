@@ -25,7 +25,7 @@ class ExploreController extends Controller
 
         $localSalles = Salle::query()
             ->when($userLocal !== '', function ($query) use ($userLocal) {
-                $query->where('city', 'ilike', '%' . trim($userLocal) . '%');
+                $query->whereRaw('LOWER(city) LIKE ?', ['%' . mb_strtolower(trim($userLocal)) . '%']);
             })
             ->latest()
             ->get();

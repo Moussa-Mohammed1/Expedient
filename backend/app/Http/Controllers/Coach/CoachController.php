@@ -18,7 +18,7 @@ class CoachController extends Controller
 
         $coaches = User::query()
             ->whereNotNull('localisation')
-            ->where('localisation', 'ilike', '%' . $userLocal . '%')
+            ->whereRaw('LOWER(localisation) LIKE ?', ['%' . mb_strtolower((string) $userLocal) . '%'])
             ->whereHas('coach')
             ->with([
                 'coach' => function ($query) {

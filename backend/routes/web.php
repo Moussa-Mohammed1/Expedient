@@ -1,5 +1,18 @@
 <?php
 
+/**
+ * @deprecated FROZEN LEGACY SSR ROUTES
+ *
+ * The Blade UI in `resources/views/` is frozen as the frontend transitions to the
+ * Vue 3 SPA (`frontend/src/router/index.js` backed by `routes/api.php`).
+ *
+ * Policy:
+ * - Do NOT add new Blade pages, UI features, or template refactors here.
+ * - Add new user-facing routes and endpoints in `routes/api.php` and `frontend/src/`.
+ * - Only critical security or production hotfixes are permitted until `frontend/dist`
+ *   deployment and the SPA fallback route replace these SSR routes.
+ */
+
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ManagementController;
 use App\Http\Controllers\Admin\UserController;

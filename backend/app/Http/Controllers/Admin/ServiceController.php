@@ -21,7 +21,7 @@ class ServiceController extends Controller
             ->latest();
 
         if ($search !== '') {
-            $servicesQuery->where('title', 'ilike', "%{$search}%");
+            $servicesQuery->whereRaw('LOWER(title) LIKE ?', ['%' . mb_strtolower($search) . '%']);
         }
 
         $services = $servicesQuery

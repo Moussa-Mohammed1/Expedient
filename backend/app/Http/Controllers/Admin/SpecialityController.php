@@ -21,7 +21,7 @@ class SpecialityController extends Controller
             ->latest();
 
         if ($search !== '') {
-            $specialitiesQuery->where('title', 'ilike', "%{$search}%");
+            $specialitiesQuery->whereRaw('LOWER(title) LIKE ?', ['%' . mb_strtolower($search) . '%']);
         }
 
         $specialities = $specialitiesQuery

@@ -27,20 +27,21 @@ class UserController extends Controller
             ->latest();
 
         if ($search !== '') {
-            $usersQuery->where(function ($query) use ($search) {
+            $searchTerm = '%' . mb_strtolower($search) . '%';
+            $usersQuery->where(function ($query) use ($search, $searchTerm) {
                 if (is_numeric($search)) {
                     $query->orWhere('id', (int) $search);
                 }
 
-                $query->orWhere('name', 'ilike', "%{$search}%")
-                    ->orWhere('email', 'ilike', "%{$search}%")
-                    ->orWhere('localisation', 'ilike', "%{$search}%");
+                $query->orWhereRaw('LOWER(name) LIKE ?', [$searchTerm])
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$searchTerm])
+                    ->orWhereRaw('LOWER(localisation) LIKE ?', [$searchTerm]);
             });
         }
 
         if ($role !== 'all') {
             $usersQuery->whereHas('role', function ($query) use ($role) {
-                $query->where('title', 'ilike', $role);
+                $query->whereRaw('LOWER(title) LIKE ?', [mb_strtolower($role)]);
             });
         }
 

@@ -41,11 +41,14 @@ class CommunityController extends Controller
 
         $searchQuery = $request->query('search');
         $communitiesQuery = Community::query()
-            ->where('localisation', 'ilike',  $user->localisation)
+            ->whereRaw('LOWER(localisation) LIKE ?', [mb_strtolower((string) $user->localisation)])
             ->withCount(['memberships as active_members_count' => fn ($query) => $query->whereNull('left_at')])
             ->when($searchQuery, function ($query) use ($searchQuery) {
-                return $query->where('title', 'ilike', "%{$searchQuery}%")
-                    ->orWhere('description', 'ilike', "%{$searchQuery}%");
+                $searchTerm = '%' . mb_strtolower($searchQuery) . '%';
+                return $query->where(function ($subQuery) use ($searchTerm) {
+                    $subQuery->whereRaw('LOWER(title) LIKE ?', [$searchTerm])
+                        ->orWhereRaw('LOWER(description) LIKE ?', [$searchTerm]);
+                });
             })
             ->latest();
 

@@ -24,14 +24,15 @@ class CoachVerificationController extends Controller
 
         if ($filters['q'] !== '') {
             $numericQuery = preg_replace('/\D+/', '', $filters['q']);
+            $searchTerm = '%' . mb_strtolower($filters['q']) . '%';
 
-            $verificationsQuery->where(function ($query) use ($filters, $numericQuery) {
-                $query->where('document_description', 'ilike', '%' . $filters['q'] . '%')
-                    ->orWhereHas('coach.user', function ($userQuery) use ($filters) {
-                        $userQuery->where('name', 'ilike', '%' . $filters['q'] . '%');
+            $verificationsQuery->where(function ($query) use ($searchTerm, $numericQuery) {
+                $query->whereRaw('LOWER(document_description) LIKE ?', [$searchTerm])
+                    ->orWhereHas('coach.user', function ($userQuery) use ($searchTerm) {
+                        $userQuery->whereRaw('LOWER(name) LIKE ?', [$searchTerm]);
                     });
 
-                    $query->orWhere('rejection_cause', 'ilike', '%' . $filters['q'] . '%');
+                    $query->orWhereRaw('LOWER(rejection_cause) LIKE ?', [$searchTerm]);
 
                 if ($numericQuery !== '') {
                     $query

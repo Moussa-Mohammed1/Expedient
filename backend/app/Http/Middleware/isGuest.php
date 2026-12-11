@@ -16,6 +16,10 @@ class isGuest
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if ($request->is('api/*') || $request->expectsJson()) {
+            return $next($request);
+        }
+
         if (Auth::check()) {
             return redirect('/home');
         }

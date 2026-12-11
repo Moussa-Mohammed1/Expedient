@@ -20,7 +20,7 @@ class SportController extends Controller
             ->latest();
 
         if ($search !== '') {
-            $sportsQuery->where('title', 'ilike', "%{$search}%");
+            $sportsQuery->whereRaw('LOWER(title) LIKE ?', ['%' . mb_strtolower($search) . '%']);
         }
 
         $sports = $sportsQuery

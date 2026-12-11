@@ -26,14 +26,15 @@ class CommunityController extends Controller
             ->latest();
 
         if ($search !== '') {
-            $communitiesQuery->where(function ($query) use ($search): void {
-                $query->where('title', 'ilike', "%{$search}%")
-                    ->orWhere('description', 'ilike', "%{$search}%");
+            $searchTerm = '%' . mb_strtolower($search) . '%';
+            $communitiesQuery->where(function ($query) use ($searchTerm): void {
+                $query->whereRaw('LOWER(title) LIKE ?', [$searchTerm])
+                    ->orWhereRaw('LOWER(description) LIKE ?', [$searchTerm]);
             });
         }
 
         if ($localisation !== '' && strtolower($localisation) !== 'all') {
-            $communitiesQuery->where('localisation', 'ilike', $localisation);
+            $communitiesQuery->whereRaw('LOWER(localisation) LIKE ?', [mb_strtolower($localisation)]);
         }
 
         $communities = $communitiesQuery
