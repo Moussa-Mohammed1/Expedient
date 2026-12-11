@@ -17,15 +17,11 @@ class notSuspended
     public function handle(Request $request, Closure $next): Response
     {
         if (SuspendedUser::where('user_id', auth()->id())->where('status', 'active')->exists()) {
-            if ($request->is('api/*') || $request->expectsJson()) {
-                return response()->json([
-                    'message' => 'Your account has been suspended.',
-                    'suspended' => true,
-                    'user_id' => auth()->id(),
-                ], 403);
-            }
-
-            return redirect()->route('suspended.show', auth()->user());
+            return response()->json([
+                'message' => 'Your account has been suspended.',
+                'suspended' => true,
+                'user_id' => auth()->id(),
+            ], 403);
         }
         return $next($request);
     }

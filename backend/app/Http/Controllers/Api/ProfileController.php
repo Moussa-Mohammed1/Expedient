@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Coach\CoachSpecialityController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Models\Speciality;
@@ -79,7 +78,7 @@ class ProfileController extends Controller
 
         $user->update($validated);
 
-        app(CoachSpecialityController::class)->syncForCoach($user, $specialityIds);
+        $this->syncCoachSpecialities($user, $specialityIds);
 
         $user->load(['role', 'coach.latestVerification', 'coach.specialities']);
 
@@ -107,5 +106,33 @@ class ProfileController extends Controller
         return response()->json([
             'message' => 'Your account has been permanently deleted.',
         ]);
+    }
+
+    private function syncCoachSpecialities(User $user, array $specialityIds): void
+    {
+        if (! $user->coach) {
+            return;
+        }
+
+        $existingPivot = $user->coach->specialities
+            ->mapWithKeys(function ($speciality) {
+                return [
+                    $speciality->id => [
+                        'level' => $speciality->pivot->level,
+                        'experienceYears' => $speciality->pivot->experienceYears,
+                    ],
+                ];
+            })
+            ->all();
+
+        $syncPayload = [];
+        foreach ($specialityIds as $specialityId) {
+            $syncPayload[$specialityId] = $existingPivot[$specialityId] ?? [
+                'level' => 'beginner',
+                'experienceYears' => 1,
+            ];
+        }
+
+        $user->coach->specialities()->sync($syncPayload);
     }
 }

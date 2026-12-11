@@ -17,13 +17,9 @@ class isAdmin
     public function handle(Request $request, Closure $next): Response
     {
         if (auth()->user()?->role_id !== Role::where('title', 'admin')->value('id')) {
-            if ($request->is('api/*') || $request->expectsJson()) {
-                return response()->json([
-                    'message' => 'Admin access required.',
-                ], 403);
-            }
-
-            return redirect('/home');
+            return response()->json([
+                'message' => 'Admin access required.',
+            ], 403);
         }
         return $next($request);
     }
